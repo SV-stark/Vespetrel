@@ -389,21 +389,21 @@ pub fn parse_mime_to_message(
     let from_addr = parsed
         .from()
         .and_then(|f| f.first())
-        .and_then(|a| a.address.as_deref())
+        .and_then(|a| a.address())
         .map(|s| s.to_string())
         .unwrap_or_else(|| "unknown@example.com".to_string());
 
     let from_name = parsed
         .from()
         .and_then(|f| f.first())
-        .and_then(|a| a.name.as_deref())
+        .and_then(|a| a.name())
         .map(|s| s.to_string());
 
     let to_addrs = parsed
         .to()
         .map(|t| {
-            t.iter()
-                .filter_map(|a| a.address.as_deref())
+            t.mailboxes()
+                .filter_map(|a| a.address())
                 .map(|s| s.to_string())
                 .collect::<Vec<_>>()
         })
@@ -415,8 +415,13 @@ pub fn parse_mime_to_message(
         vespetrel_core::Message::new(account_id, folder_id, uid, &subject, from_addr, to_addrs);
     msg.from_name = from_name;
     msg.message_id_header = parsed.message_id().map(|s| s.to_string());
-    msg.in_reply_to = parsed.in_reply_to().as_text().map(|s| s.to_string());
-    msg.references = parsed.references().as_text().map(|s| s.to_string());
+    msg.in_reply_to = parsed
+        .in_reply_to()
+        .and_then(|l| l.first())
+        .map(|s| s.to_string());
+    msg.references = parsed
+        .references()
+        .map(|l| l.iter().collect::<Vec<_>>().join(" "));
     msg.body_snippet = parsed
         .body_text(0)
         .map(|t| t.chars().take(200).collect::<String>());
@@ -427,7 +432,7 @@ pub fn parse_mime_to_message(
         msg.sent_at = dt;
         msg.received_at = dt;
     }
-    msg.has_attachments = parsed.attachment_count() > 0;
+    msg.has_attachments = parsed.attachments().len() > 0;
     msg.size_bytes = raw_bytes.len() as i64;
     Some(msg)
 }

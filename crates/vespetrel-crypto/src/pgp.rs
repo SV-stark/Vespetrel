@@ -126,9 +126,8 @@ impl AutocryptHeader {
             .from()
             .ok_or_else(|| PgpError::InvalidArmor("From header has no address".into()))?;
 
-        let addrs_owned = addrs.clone();
-        let mut mailboxes = addrs_owned
-            .iter()
+        let mut mailboxes = addrs
+            .mailboxes()
             .filter_map(|a| a.address().map(|s| s.to_ascii_lowercase()));
         let only = mailboxes
             .next()

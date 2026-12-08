@@ -21,7 +21,7 @@ keyring = { workspace = true }
 rpgp = { workspace = true }
 x509-cert = "0.2"
 cms = { workspace = true }
-der = { version = "0.8", features = ["derive", "alloc"] }
+
 zeroize = { workspace = true }
 rustls = { workspace = true }
 reqwest = { workspace = true }
@@ -33,5 +33,6 @@ urlencoding = { workspace = true }
 url = { workspace = true }
 mail-parser = { workspace = true }
 ring = { workspace = true }
-rand = { workspace = true }
+# rpgp 0.14 is built against rand 0.8 traits; the workspace otherwise uses rand 0.10.
+rand = "0.8"
 
