@@ -28,7 +28,7 @@ const MAX_BODY_PREVIEW_CHARS: usize = 4096;
 ///
 /// Returns `None` for the all-zero value mail-parser produces when the header is missing or
 /// unparsable, so a bogus date cannot overwrite a good default with 1970.
-pub(crate) fn mail_date_to_utc(d: &mail_parser::DateTime) -> Option<chrono::DateTime<chrono::Utc>> {
+pub(crate) fn mail_date_to_utc(d: mail_parser::DateTime) -> Option<chrono::DateTime<chrono::Utc>> {
     if d.year == 0 && d.month == 0 && d.day == 0 {
         return None;
     }
@@ -587,7 +587,7 @@ impl AccountWorker {
                         let from_addr = match parsed
                             .from()
                             .and_then(|f| f.first())
-                            .and_then(|a| a.address.as_deref())
+                            .and_then(|a| a.address())
                         {
                             Some(a) if !a.is_empty() => a.to_string(),
                             _ => {
@@ -604,13 +604,13 @@ impl AccountWorker {
                         let from_name = parsed
                             .from()
                             .and_then(|f| f.first())
-                            .and_then(|a| a.name.as_deref())
+                            .and_then(|a| a.name())
                             .map(|s| s.to_string());
                         let to_addrs = parsed
                             .to()
                             .map(|t| {
-                                t.iter()
-                                    .filter_map(|a| a.address.as_deref())
+                                t.mailboxes()
+                                    .filter_map(|a| a.address())
                                     .map(|s| s.to_string())
                                     .collect::<Vec<_>>()
                             })
@@ -629,8 +629,13 @@ impl AccountWorker {
                         msg.remote_id = sync_msg.remote_id.clone();
                         msg.from_name = from_name;
                         msg.message_id_header = parsed.message_id().map(|s| s.to_string());
-                        msg.in_reply_to = parsed.in_reply_to().as_text().map(|s| s.to_string());
-                        msg.references = parsed.references().as_text().map(|s| s.to_string());
+                        msg.in_reply_to = parsed
+                            .in_reply_to()
+                            .and_then(|l| l.first())
+                            .map(|s| s.to_string());
+                        msg.references = parsed
+                            .references()
+                            .map(|l| l.iter().collect::<Vec<_>>().join(" "));
                         msg.body_snippet = parsed
                             .body_text(0)
                             .map(|t| t.chars().take(200).collect::<String>());
@@ -652,17 +657,17 @@ impl AccountWorker {
 
                         // `has_attachments` stayed false for every message, so a
                         // `FilterField::HasAttachments` rule never matched anything.
-                        msg.has_attachments = parsed.attachment_count() > 0;
+                        msg.has_attachments = parsed.attachments().len() > 0;
 
                         // cc/bcc/reply-to were never populated, so Reply targeted the From
                         // address instead of Reply-To.
                         msg.cc_addresses = parsed
                             .cc()
                             .map(|list| {
-                                list.iter()
+                                list.mailboxes()
                                     .filter_map(|a| {
-                                        a.address.as_deref().map(|e| vespetrel_core::Address {
-                                            name: a.name.as_deref().map(|s| s.to_string()),
+                                        a.address().map(|e| vespetrel_core::Address {
+                                            name: a.name().map(|s| s.to_string()),
                                             email: e.to_string(),
                                         })
                                     })
@@ -672,10 +677,10 @@ impl AccountWorker {
                         msg.bcc_addresses = parsed
                             .bcc()
                             .map(|list| {
-                                list.iter()
+                                list.mailboxes()
                                     .filter_map(|a| {
-                                        a.address.as_deref().map(|e| vespetrel_core::Address {
-                                            name: a.name.as_deref().map(|s| s.to_string()),
+                                        a.address().map(|e| vespetrel_core::Address {
+                                            name: a.name().map(|s| s.to_string()),
                                             email: e.to_string(),
                                         })
                                     })
@@ -684,7 +689,7 @@ impl AccountWorker {
                             .unwrap_or_default();
                         // `reply_to` is a list, matching the storage column.
                         msg.reply_to = parsed.reply_to().map(|list| {
-                            list.iter()
+                            list.mailboxes()
                                 .filter_map(|addr| {
                                     addr.address().map(|e| vespetrel_core::Address {
                                         name: addr.name().map(|s| s.to_string()),
@@ -716,7 +721,9 @@ impl AccountWorker {
                                 hasher
                                     .update(vespetrel_core::normalize_subject(&subject).as_bytes());
                             }
-                            format!("th_{:x}", hasher.finalize())
+                            let digest = hasher.finalize();
+                            let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                            format!("th_{hex}")
                         };
                         msg.thread_id = Some(thread_id.clone());
 
@@ -1186,7 +1193,7 @@ impl AccountWorker {
         let from_addr = parsed
             .from()
             .and_then(|f| f.first())
-            .and_then(|a| a.address.as_deref())
+            .and_then(|a| a.address())
             .filter(|a| !a.is_empty())
             .ok_or_else(|| "message has no From address".to_string())?
             .to_string();
@@ -1194,13 +1201,13 @@ impl AccountWorker {
         let from_name = parsed
             .from()
             .and_then(|f| f.first())
-            .and_then(|a| a.name.as_deref())
+            .and_then(|a| a.name())
             .map(|s| s.to_string());
         let to_addrs = parsed
             .to()
             .map(|t| {
-                t.iter()
-                    .filter_map(|a| a.address.as_deref())
+                t.mailboxes()
+                    .filter_map(|a| a.address())
                     .map(|s| s.to_string())
                     .collect::<Vec<_>>()
             })
@@ -1218,8 +1225,13 @@ impl AccountWorker {
         msg.remote_id = sync_msg.remote_id.clone();
         msg.from_name = from_name;
         msg.message_id_header = parsed.message_id().map(|s| s.to_string());
-        msg.in_reply_to = parsed.in_reply_to().as_text().map(|s| s.to_string());
-        msg.references = parsed.references().as_text().map(|s| s.to_string());
+        msg.in_reply_to = parsed
+            .in_reply_to()
+            .and_then(|l| l.first())
+            .map(|s| s.to_string());
+        msg.references = parsed
+            .references()
+            .map(|l| l.iter().collect::<Vec<_>>().join(" "));
         // Cap the preview. Storing the entire first text part meant a multi-megabyte body was
         // serialised into a SQLite column on every message and then fed to the spam classifier.
         msg.body_snippet = parsed
@@ -1237,7 +1249,7 @@ impl AccountWorker {
             msg.received_at = dt;
         }
 
-        msg.has_attachments = parsed.attachment_count() > 0;
+        msg.has_attachments = parsed.attachments().len() > 0;
 
         // cc/bcc/reply-to were never populated, so Reply targeted the From address instead of
         // Reply-To.
@@ -1245,10 +1257,10 @@ impl AccountWorker {
         // `mail_parser` returns an address *group* (`Option<&Address>`) whose items are `Addr`
         // with `name()`/`address()` accessors, while the storage column is a `Vec<Address>`.
         let to_core_addresses =
-            |group: Option<&mail_parser::Address>| -> Vec<vespetrel_core::Address> {
+            |group: Option<mail_parser::AddressList<'_>>| -> Vec<vespetrel_core::Address> {
                 group
                     .map(|g| {
-                        g.iter()
+                        g.mailboxes()
                             .filter_map(|a| {
                                 a.address().map(|email| vespetrel_core::Address {
                                     name: a.name().map(|s| s.to_string()),

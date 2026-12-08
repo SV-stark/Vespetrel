@@ -3,8 +3,8 @@ use cms::cert::CertificateChoices;
 use cms::content_info::ContentInfo;
 use cms::enveloped_data::EnvelopedData;
 use cms::signed_data::{SignedData, SignerInfo};
-use der::Decode;
 use serde::{Deserialize, Serialize};
+use x509_cert::der::Decode;
 
 /// CMS content types (RFC 5652 §3).
 const OID_SIGNED_DATA: &str = "1.2.840.113549.1.7.2";
@@ -336,7 +336,7 @@ fn verify_signer_signature(
     cert: &x509_cert::Certificate,
     content: &[u8],
 ) -> bool {
-    use der::Encode;
+    use x509_cert::der::Encode;
 
     let signed_bytes: Vec<u8> = match &signer.signed_attrs {
         // The signature is computed over the attributes DER-encoded as a SET OF
@@ -409,7 +409,7 @@ fn find_attr_octet_string(attrs: &x509_cert::attr::Attributes, oid_str: &str) ->
         for value in attr.values.iter() {
             // `Any::value()` returns only the *contents* octets of the TLV, so decoding it
             // as a full TLV fails. `decode_as` re-parses the tagged value correctly.
-            if let Ok(octets) = value.decode_as::<der::asn1::OctetString>() {
+            if let Ok(octets) = value.decode_as::<x509_cert::der::asn1::OctetString>() {
                 return Some(octets.as_bytes().to_vec());
             }
         }

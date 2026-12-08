@@ -1,4 +1,4 @@
-use mail_parser::{MessageParser, MimeHeaders};
+use mail_parser::MessageParser;
 
 /// Parsed mail view model for rendering §5.1
 #[derive(Debug, Clone)]
@@ -43,8 +43,8 @@ impl ParsedMail {
         let msg = MessageParser::default().parse(raw)?;
         let subject = msg.subject().map(|s| s.to_string());
         let from = msg.from().and_then(|a| a.first()).map(|addr| {
-            let name = addr.name.as_deref().unwrap_or("");
-            let email = addr.address.as_deref().unwrap_or("");
+            let name = addr.name().unwrap_or("");
+            let email = addr.address().unwrap_or("");
             if name.is_empty() {
                 email.to_string()
             } else {
@@ -55,8 +55,8 @@ impl ParsedMail {
             .to()
             .map(|addrs| {
                 addrs
-                    .iter()
-                    .map(|a| a.address.as_deref().unwrap_or("").to_string())
+                    .mailboxes()
+                    .map(|a| a.address().unwrap_or("").to_string())
                     .collect()
             })
             .unwrap_or_default();
@@ -68,7 +68,7 @@ impl ParsedMail {
             .attachments()
             .take(MAX_ATTACHMENTS)
             .filter_map(|a| {
-                let size = a.contents().len();
+                let size = a.decoded_len();
                 if size > MAX_ATTACHMENT_SIZE {
                     return None;
                 }
@@ -76,13 +76,7 @@ impl ParsedMail {
                 let filename = sanitize_attachment_filename(raw_name);
                 let content_type = a
                     .content_type()
-                    .map(|ct| {
-                        format!(
-                            "{}/{}",
-                            ct.c_type,
-                            ct.c_subtype.as_deref().unwrap_or("octet-stream")
-                        )
-                    })
+                    .map(|ct| format!("{}/{}", ct.ctype(), ct.subtype().unwrap_or("octet-stream")))
                     .unwrap_or_else(|| "application/octet-stream".into());
 
                 Some(AttachmentInfo {
