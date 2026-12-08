@@ -3806,7 +3806,7 @@ checksum = "04a037b1848eada162d6534c206770180e6bfc0eaa97292250c3e7179d8b1f73"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.9",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -7604,7 +7604,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.22.1",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
@@ -9086,7 +9086,7 @@ dependencies = [
  "ahash",
  "anyhow",
  "arc-swap",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "flume",
  "gpui-fast",
@@ -9139,7 +9139,7 @@ name = "vespetrel-crypto"
 version = "0.5.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "cms",
  "der 0.8.3",
@@ -9148,7 +9148,7 @@ dependencies = [
  "memchr",
  "oauth2",
  "pgp",
- "rand 0.10.3",
+ "rand 0.10.4",
  "reqwest",
  "ring",
  "rustls",
@@ -9196,7 +9196,7 @@ dependencies = [
  "keyring",
  "mail-parser",
  "memchr",
- "rand 0.10.3",
+ "rand 0.10.4",
  "rusqlite",
  "serde",
  "serde_json",
@@ -9223,7 +9223,7 @@ version = "0.5.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "reqwest",
  "serde",
@@ -9241,7 +9241,7 @@ version = "0.5.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "reqwest",
  "serde",
@@ -9259,7 +9259,7 @@ version = "0.5.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "memchr",
  "rustls",
@@ -9317,7 +9317,7 @@ version = "0.5.0"
 dependencies = [
  "anyhow",
  "aws-lc-rs",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "lettre",
  "rustls",
