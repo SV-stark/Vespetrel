@@ -26,7 +26,7 @@ repository = "https://github.com/SV-stark/Vespetrel"
 tokio = { version = "1.53", features = ["full"] }
 async-trait = "0.1"
 anyhow = "1.0"
-gpui-kit = { version = "0.10.0", features = ["gpui-fast"] }
+gpui-kit = { version = "0.13.0", features = ["gpui-fast"] }
 gpui-fast = "0.1.16"
 
 # Internal Workspace Crates
