@@ -103,7 +103,7 @@ base64 = "0.23.1"
 rand = "0.10"
 tempfile = "3.10"
 winreg = "0.56"
-windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi", "Win32_Foundation"] }
+windows-sys = { version = "0.101", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi", "Win32_Foundation"] }
 
 
 
