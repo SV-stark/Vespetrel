@@ -34,5 +34,5 @@ url = { workspace = true }
 mail-parser = { workspace = true }
 ring = { workspace = true }
 # rpgp 0.14 is built against rand 0.8 traits; the workspace otherwise uses rand 0.10.
-rand = "0.8"
+rand = "0.10"
 
